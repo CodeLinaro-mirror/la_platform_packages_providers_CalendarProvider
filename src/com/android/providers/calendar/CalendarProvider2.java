@@ -1670,11 +1670,25 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
     @Override
     public String getType(Uri url) {
         int match = sUriMatcher.match(url);
+        // Note: MIME types for internally queried tables will return null
         switch (match) {
+            case ROOT:
+            case ROOT_ID:
+                return "vnd.android.cursor.dir/calendar-authority";
             case EVENTS:
                 return "vnd.android.cursor.dir/event";
             case EVENTS_ID:
                 return "vnd.android.cursor.item/event";
+            case CALENDARS:
+                return "vnd.android.cursor.dir/calendar";
+            case CALENDARS_ID:
+                return "vnd.android.cursor.item/calendar";
+            case ATTENDEES:
+                return "vnd.android.cursor.dir/attendee";
+            case ATTENDEES_ID:
+                return "vnd.android.cursor.item/attendee";
+            case COLORS:
+                return "vnd.android.cursor.dir/color";
             case REMINDERS:
                 return "vnd.android.cursor.dir/reminder";
             case REMINDERS_ID:
@@ -1694,7 +1708,7 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
             case PROVIDER_PROPERTIES:
                 return "vnd.android.cursor.dir/property";
             default:
-                throw new IllegalArgumentException("Unknown URL " + url);
+                return null;
         }
     }
 
@@ -4916,6 +4930,8 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
     private static final int ENTERPRISE_INSTANCES_BY_DAY = 38;
     private static final int ENTERPRISE_INSTANCES_SEARCH = 39;
     private static final int ENTERPRISE_INSTANCES_SEARCH_BY_DAY = 40;
+    private static final int ROOT = 41;
+    private static final int ROOT_ID = 42;
 
     private static final UriMatcher sUriMatcher = new UriMatcher(UriMatcher.NO_MATCH);
     private static final HashMap<String, String> sInstancesProjectionMap;
@@ -4930,6 +4946,9 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
     private static final HashMap<String, String> sCountProjectionMap;
 
     static {
+        sUriMatcher.addURI(CalendarContract.AUTHORITY, null, ROOT);
+        sUriMatcher.addURI(CalendarContract.AUTHORITY, "", ROOT);
+        sUriMatcher.addURI(CalendarContract.AUTHORITY, "#", ROOT_ID);
         sUriMatcher.addURI(CalendarContract.AUTHORITY, "instances/when/*/*", INSTANCES);
         sUriMatcher.addURI(CalendarContract.AUTHORITY, "instances/whenbyday/*/*", INSTANCES_BY_DAY);
         sUriMatcher.addURI(CalendarContract.AUTHORITY, "instances/search/*/*/*", INSTANCES_SEARCH);

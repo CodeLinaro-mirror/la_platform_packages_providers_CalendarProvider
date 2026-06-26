@@ -3674,4 +3674,26 @@ public class CalendarProvider2Test extends AndroidTestCase {
                         CalendarContract.ACCOUNT_TYPE_LOCAL), cv);
         return Long.parseLong(uri.getLastPathSegment());
     }
+
+    public void testGetType() {
+        assertEquals("vnd.android.cursor.dir/calendar-authority",
+                mProvider.getType(CalendarContract.CONTENT_URI));
+        assertEquals("vnd.android.cursor.dir/calendar-authority",
+                mProvider.getType(Uri.parse(
+                        "content://com.android.calendar/1779304800000")));
+        assertEquals("vnd.android.cursor.dir/calendar",
+                mProvider.getType(Calendars.CONTENT_URI));
+        assertEquals("vnd.android.cursor.item/calendar",
+                mProvider.getType(
+                        ContentUris.withAppendedId(Calendars.CONTENT_URI, 1)));
+        assertEquals("vnd.android.cursor.dir/attendee",
+                mProvider.getType(CalendarContract.Attendees.CONTENT_URI));
+        assertEquals("vnd.android.cursor.item/attendee",
+                mProvider.getType(ContentUris.withAppendedId(
+                        CalendarContract.Attendees.CONTENT_URI, 1)));
+        assertEquals("vnd.android.cursor.dir/color",
+                mProvider.getType(Colors.CONTENT_URI));
+        assertNull(mProvider.getType(
+                Uri.parse("content://com.android.calendar/unknown_path")));
+    }
 }
